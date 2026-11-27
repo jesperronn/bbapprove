@@ -617,8 +617,8 @@ func runCase(t *testing.T, tc charCase, im impl) {
 		}
 		stub := "#!" + im.bash + "\n" + `echo "$*" >>"$OP_LOG"
 case "$*" in
-  *label=token) v="${OP_TOKEN:-}" ;;
-  *label=credential) v="${OP_CRED:-}" ;;
+  *label=token*) v="${OP_TOKEN:-}" ;;
+  *label=credential*) v="${OP_CRED:-}" ;;
 esac
 [ -n "$v" ] || { echo "op: field not found" >&2; exit 1; }
 echo "$v"

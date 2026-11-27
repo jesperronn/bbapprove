@@ -248,7 +248,7 @@ test_auth_token_uses_token_name_item() {
   out="$(BBAPPROVE_TOKEN="" BBAPPROVE_TOKEN_NAME="MY_ITEM" run_adapter auth token)"
   assert_contains "$out" "Waiting for 1Password: op item get MY_ITEM" "message names the configured item"
   assert_contains "$out" "tok-from-op" "token printed"
-  assert_contains "$(cat "$STUB_LOG.op")" 'item get MY_ITEM --reveal --fields label=token' "op asked for the configured item"
+  assert_contains "$(cat "$STUB_LOG.op")" 'item get MY_ITEM --fields label=token --reveal' "op asked for the configured item"
   assert_eq "$(grep -c credential "$STUB_LOG.op" || true)" "0" "no credential retry when token worked"
   cleanup_test_tmp
   TEST_TMP=""
@@ -259,7 +259,7 @@ test_auth_token_falls_back_to_credential_field() {
   local out
   out="$(OP_TOKEN_EMPTY=1 BBAPPROVE_TOKEN="" BBAPPROVE_TOKEN_NAME="MY_ITEM" run_adapter auth token)"
   assert_contains "$out" "tok-from-credential" "credential field used when token field fails"
-  assert_contains "$(cat "$STUB_LOG.op")" 'item get MY_ITEM --reveal --fields label=credential' "op retried with label=credential"
+  assert_contains "$(cat "$STUB_LOG.op")" 'item get MY_ITEM --fields label=credential --reveal' "op retried with label=credential"
   cleanup_test_tmp
   TEST_TMP=""
 }
@@ -290,6 +290,7 @@ test_auth_token_item_lookup_fails() {
   local rc=0 out
   out="$(OP_ALL_FAIL=1 BBAPPROVE_TOKEN="" BBAPPROVE_TOKEN_NAME="MY_ITEM" run_adapter auth token)" || rc=$?
   assert_eq "$rc" "1" "exit 1 when neither field yields a token"
+  assert_contains "$out" "Could not fetch MY_ITEM from 1Password (exit 1)" "op failure names the item and exit status"
   assert_contains "$out" "No token" "message"
   cleanup_test_tmp
   TEST_TMP=""

@@ -84,19 +84,57 @@ load_me() {
   return 0
 }
 
+# --- op_fetch: copied from dotfiles bin/lib/op_fetch.sh (see its header for usage) ---
+op_mask() {
+  local secret="$1"
+  if ((${#secret} > 8)); then
+    printf '%s***%s' "${secret:0:3}" "${secret: -3}"
+  else
+    printf '****'
+  fi
+}
+
+op_fetch() {
+  local item="$1" fields="$2" env_name="${3:-}"
+  local dim="" reset="" cmd field value="" status=0 hint=""
+
+  if [[ -n "$env_name" && -n "${!env_name:-}" ]]; then
+    printf '%s' "${!env_name}"
+    return 0
+  fi
+  [[ -z "$env_name" ]] || hint="; or set $env_name"
+
+  if ! command -v op >/dev/null 2>&1; then
+    printf 'Could not fetch %s from 1Password: op (1Password CLI) not found%s\n' "$item" "$hint" >&2
+    return 127
+  fi
+
+  if [[ -z "${NO_COLOR:-}" && (-t 2 || -n "${FORCE_COLOR:-}") ]]; then
+    dim=$'\033[90m'
+    reset=$'\033[0m'
+  fi
+  cmd="op item get $item --fields label=${fields%%,*}"
+  printf '%sWaiting for 1Password: %s...%s\n' "$dim" "$cmd" "$reset" >&2
+
+  local IFS=,
+  for field in $fields; do
+    status=0
+    value="$(op item get "$item" --fields "label=$field" --reveal 2>/dev/null)" || status=$?
+    ((status == 0)) && [[ -n "$value" ]] && break
+    value=""
+    ((status != 0)) || status=1
+  done
+  if [[ -z "$value" ]]; then
+    printf 'Could not fetch %s from 1Password (exit %d)%s\n' "$item" "$status" "$hint" >&2
+    return "$status"
+  fi
+  printf '%s' "$value"
+}
+# --- end op_fetch ---
+
 cmd_auth_token() {
   if [[ -z "$TOKEN" && -n "$TOKEN_NAME" ]]; then
-    command -v op >/dev/null 2>&1 || {
-      err "1Password CLI (op) not found; set BBAPPROVE_TOKEN instead"
-      return 1
-    }
-    local dim="" reset="" field
-    if [[ -z "${NO_COLOR:-}" && (-t 2 || -n "${FORCE_COLOR:-}") ]]; then dim=$'\033[2m' reset=$'\033[0m'; fi
-    err "${dim}Waiting for 1Password: op item get ${TOKEN_NAME}${reset}"
-    for field in token credential; do
-      TOKEN="$(op item get "$TOKEN_NAME" --reveal --fields "label=$field" 2>/dev/null)" || TOKEN=""
-      [[ -n "$TOKEN" ]] && break
-    done
+    TOKEN="$(op_fetch "$TOKEN_NAME" token,credential BBAPPROVE_TOKEN)" || TOKEN=""
   fi
   [[ -n "$TOKEN" ]] || {
     err "No token: set BBAPPROVE_TOKEN, or BBAPPROVE_TOKEN_NAME to a 1Password item with a token or credential field."

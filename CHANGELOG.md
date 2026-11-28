@@ -5,6 +5,9 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+- The Bitbucket adapter's 1Password lookup now names the field in its waiting notice and reports `Could not fetch <item> from 1Password (exit N)` when it fails.
+
 ## [2.0.0] - 2026-11-16
 
 ### BREAKING

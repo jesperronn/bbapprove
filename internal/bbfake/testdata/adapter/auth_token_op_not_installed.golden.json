@@ -5,6 +5,6 @@
   ],
   "exit": 1,
   "stdout": "",
-  "stderr": "1Password CLI (op) not found; set BBAPPROVE_TOKEN instead\n",
+  "stderr": "Could not fetch ITEM from 1Password: op (1Password CLI) not found; or set BBAPPROVE_TOKEN\nNo token: set BBAPPROVE_TOKEN, or BBAPPROVE_TOKEN_NAME to a 1Password item with a token or credential field.\n",
   "requests": null
 }

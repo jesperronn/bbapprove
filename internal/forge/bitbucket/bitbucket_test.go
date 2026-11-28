@@ -358,7 +358,7 @@ func TestAuthToken(t *testing.T) {
 	t.Parallel()
 	opOK := func(fields map[string]string) func(context.Context, string, []string) (string, error) {
 		return func(_ context.Context, _ string, args []string) (string, error) {
-			v, ok := fields[strings.TrimPrefix(args[len(args)-1], "label=")]
+			v, ok := fields[strings.TrimPrefix(args[len(args)-2], "label=")]
 			if !ok {
 				return "", errors.New("no field")
 			}
@@ -374,13 +374,13 @@ func TestAuthToken(t *testing.T) {
 		wantNotice string
 	}{
 		{"env wins, op not called", bitbucket.Env{Token: "T", TokenName: "ITEM", RunOp: func(context.Context, string, []string) (string, error) { panic("op called") }}, "T", "", ""},
-		{"token field", bitbucket.Env{TokenName: "ITEM", LookPath: found, RunOp: opOK(map[string]string{"token": "A", "credential": "B"})}, "A", "", "Waiting for 1Password: op item get ITEM\n"},
-		{"credential fallback", bitbucket.Env{TokenName: "ITEM", LookPath: found, RunOp: opOK(map[string]string{"credential": "B"})}, "B", "", "Waiting for 1Password: op item get ITEM\n"},
-		{"dim on a tty", bitbucket.Env{TokenName: "ITEM", StderrIsTTY: true, LookPath: found, RunOp: opOK(map[string]string{"token": "A"})}, "A", "", "\x1b[2mWaiting for 1Password: op item get ITEM\x1b[0m\n"},
-		{"dim under FORCE_COLOR", bitbucket.Env{TokenName: "ITEM", ForceColor: "1", LookPath: found, RunOp: opOK(map[string]string{"token": "A"})}, "A", "", "\x1b[2mWaiting for 1Password: op item get ITEM\x1b[0m\n"},
-		{"NO_COLOR wins", bitbucket.Env{TokenName: "ITEM", NoColor: "1", ForceColor: "1", StderrIsTTY: true, LookPath: found, RunOp: opOK(map[string]string{"token": "A"})}, "A", "", "Waiting for 1Password: op item get ITEM\n"},
-		{"both fields fail", bitbucket.Env{TokenName: "ITEM", LookPath: found, RunOp: opOK(nil)}, "", "No token: set BBAPPROVE_TOKEN", "Waiting for 1Password: op item get ITEM\n"},
-		{"op missing", bitbucket.Env{TokenName: "ITEM", LookPath: func(string) (string, error) { return "", errors.New("nope") }}, "", "1Password CLI (op) not found", ""},
+		{"token field", bitbucket.Env{TokenName: "ITEM", LookPath: found, RunOp: opOK(map[string]string{"token": "A", "credential": "B"})}, "A", "", "Waiting for 1Password: op item get ITEM --fields label=token...\n"},
+		{"credential fallback", bitbucket.Env{TokenName: "ITEM", LookPath: found, RunOp: opOK(map[string]string{"credential": "B"})}, "B", "", "Waiting for 1Password: op item get ITEM --fields label=token...\n"},
+		{"dim on a tty", bitbucket.Env{TokenName: "ITEM", StderrIsTTY: true, LookPath: found, RunOp: opOK(map[string]string{"token": "A"})}, "A", "", "\x1b[90mWaiting for 1Password: op item get ITEM --fields label=token...\x1b[0m\n"},
+		{"dim under FORCE_COLOR", bitbucket.Env{TokenName: "ITEM", ForceColor: "1", LookPath: found, RunOp: opOK(map[string]string{"token": "A"})}, "A", "", "\x1b[90mWaiting for 1Password: op item get ITEM --fields label=token...\x1b[0m\n"},
+		{"NO_COLOR wins", bitbucket.Env{TokenName: "ITEM", NoColor: "1", ForceColor: "1", StderrIsTTY: true, LookPath: found, RunOp: opOK(map[string]string{"token": "A"})}, "A", "", "Waiting for 1Password: op item get ITEM --fields label=token...\n"},
+		{"both fields fail", bitbucket.Env{TokenName: "ITEM", LookPath: found, RunOp: opOK(nil)}, "", "No token: set BBAPPROVE_TOKEN", "Waiting for 1Password: op item get ITEM --fields label=token...\nCould not fetch ITEM from 1Password (exit 1); or set BBAPPROVE_TOKEN\n"},
+		{"op missing", bitbucket.Env{TokenName: "ITEM", LookPath: func(string) (string, error) { return "", errors.New("nope") }}, "", "No token: set BBAPPROVE_TOKEN", "Could not fetch ITEM from 1Password: op (1Password CLI) not found; or set BBAPPROVE_TOKEN\n"},
 		{"nothing configured", bitbucket.Env{}, "", "No token: set BBAPPROVE_TOKEN", ""},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

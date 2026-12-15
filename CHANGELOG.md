@@ -6,7 +6,11 @@ All notable changes to this project are documented here. The format follows
 ## [Unreleased]
 
 ### Changed
+- `bbapprove --version` and the new `bbapprove version` print one line with the version, the commit (when it is not in the version) and the Go version, for example `bbapprove v2.0.0 (go1.27.3)`; they need no config, credentials or network. `bin/build` also accepts `BUILD_VERSION` (`BBAPPROVE_VERSION` still works).
 - The Bitbucket adapter's 1Password lookup now names the field in its waiting notice and reports `Could not fetch <item> from 1Password (exit N)` when it fails.
+
+### Removed
+- The `-V` short form of `--version`; use `--version` or `bbapprove version`.
 
 ## [2.0.0] - 2026-11-16
 

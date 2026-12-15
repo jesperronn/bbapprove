@@ -12,17 +12,14 @@ import (
 	"bbapprove/internal/app"
 	"bbapprove/internal/config"
 	"bbapprove/internal/tui"
+	"bbapprove/internal/version"
 )
 
-// version is injected at build time: -ldflags "-X main.version=<git describe>" (see bin/build).
-var version = "dev"
-
 func main() {
-	for _, a := range os.Args[1:] {
-		if a == "--version" || a == "-V" {
-			fmt.Println("bbapprove " + version)
-			return
-		}
+	// The version is embedded by bin/build (-X bbapprove/internal/version.Version=...); it needs no config, credentials or network.
+	if wantsVersion(os.Args[1:]) {
+		fmt.Println(version.Line("bbapprove"))
+		return
 	}
 	fd := int(os.Stdout.Fd())
 	tty := term.IsTerminal(fd)
@@ -37,13 +34,13 @@ func main() {
 	if wantsTUI(os.Args[1:]) {
 		os.Exit(tui.Run(context.Background(), tui.RunOptions{
 			Args: os.Args[1:], Environ: os.Environ(), RepoDir: repoDir(),
-			Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Version: version,
+			Stdin: os.Stdin, Stdout: os.Stdout, Stderr: os.Stderr, Version: version.String(),
 			Interactive: setupTTY,
 		}))
 	}
 	os.Exit(app.Run(context.Background(), app.Options{
 		Args: os.Args[1:], Environ: os.Environ(), RepoDir: repoDir(),
-		Stdout: os.Stdout, Stderr: os.Stderr, IsTTY: tty, StderrTTY: term.IsTerminal(int(os.Stderr.Fd())), Width: width, Version: version,
+		Stdout: os.Stdout, Stderr: os.Stderr, IsTTY: tty, StderrTTY: term.IsTerminal(int(os.Stderr.Fd())), Width: width, Version: version.String(),
 		Interactive: setupTTY, Stdin: os.Stdin,
 	}))
 }
@@ -69,4 +66,17 @@ func wantsTUI(args []string) bool {
 		plain = plain || a == "doctor" || a == "--print-config" || a == "--init" || a == "--outdated" || a == "--update"
 	}
 	return interactive && !plain
+}
+
+// wantsVersion reports whether the arguments ask for the version: the version command, or --version anywhere.
+func wantsVersion(args []string) bool {
+	if len(args) > 0 && args[0] == "version" {
+		return true
+	}
+	for _, a := range args {
+		if a == "--version" {
+			return true
+		}
+	}
+	return false
 }

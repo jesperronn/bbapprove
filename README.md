@@ -39,7 +39,7 @@ Open a new terminal, then run `bbapprove --init` to create the config and `bbapp
 The config is `%AppData%\bbapprove\config.toml`. `bbapprove --update` updates it in place, as on the other systems.
 
 From a clone (needs Go, see `go.mod`): `bin/build --install` builds and links `bin/bbapprove` into `~/.local/bin`.
-`bbapprove --version` prints the version. Maintainers: [docs/development.md](docs/development.md).
+`bbapprove --version` (or `bbapprove version`) prints the version. Maintainers: [docs/development.md](docs/development.md).
 
 ## Set up
 

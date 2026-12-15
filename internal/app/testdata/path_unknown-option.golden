@@ -25,7 +25,7 @@ Options:
   -i                 interactive TUI (--no-mouse turns mouse capture off)
   --outdated         check whether a newer release exists (--pre includes pre-releases)
   --update           update after showing a plan (--yes skips the question)
-  -V, --version      print the version
+  --version, version  print the version
   -h, --help         this help
   doctor             diagnose the installation and the configuration
 

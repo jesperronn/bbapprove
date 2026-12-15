@@ -125,7 +125,6 @@ func TestStreamsAreColouredIndependently(t *testing.T) {
 // colourExempt lists help entries that need no coloured-output case, each with its reason.
 var colourExempt = map[string]string{
 	// scripts parse the version, so it stays plain on purpose (see cmd/bbapprove/main.go).
-	"-V":        "--version is plain on purpose: scripts parse it",
 	"--version": "--version is plain on purpose: scripts parse it",
 	// the TUI paints its own full-screen view (internal/tui); the flag itself prints nothing.
 	"--no-mouse": "only changes mouse capture inside the full-screen TUI",

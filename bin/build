@@ -22,7 +22,7 @@ Usage: bin/build [--test] [--install [--prefix DIR] [--force]] [--version] [-o F
 
 Builds the bbapprove Go binary (default bin/bbapprove-go) with the version embedded.
 The version is `git describe --tags --always --dirty`, or "dev" without git;
-BBAPPROVE_VERSION overrides it.
+BUILD_VERSION overrides it (BBAPPROVE_VERSION is accepted as an alias).
 
   --test         run gofmt -l, go vet and go test -race first; abort on failure
   --install      after building, symlink bin/bbapprove (the launcher) to PREFIX/bbapprove
@@ -37,8 +37,9 @@ USAGE
 usage() { usage_text | style_help; }
 
 compute_version() {
-  if [[ -n "${BBAPPROVE_VERSION:-}" ]]; then
-    printf '%s\n' "$BBAPPROVE_VERSION"
+  local override="${BUILD_VERSION:-${BBAPPROVE_VERSION:-}}"
+  if [[ -n "$override" ]]; then
+    printf '%s\n' "$override"
     return
   fi
   local v=""
@@ -137,7 +138,8 @@ fi
 [[ "$out" == /* ]] || out="$PWD/$out"
 
 # Stdout stays clean: the launcher execs bbapprove after building and its output must not be polluted.
-(cd "$REPO" && go build -trimpath -ldflags "-s -w -X main.version=$VERSION" -o "$out" ./cmd/bbapprove) >&2
+module="$(cd "$REPO" && go list -m)"
+(cd "$REPO" && go build -trimpath -ldflags "-s -w -X $module/internal/version.Version=$VERSION" -o "$out" ./cmd/bbapprove) >&2
 echo "built $out ($VERSION)" >&2
 
 [[ "$do_install" == 1 ]] && install_link "$prefix" "$force"

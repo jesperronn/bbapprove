@@ -44,12 +44,16 @@ setup_repo() {
   cat >"$REPO/cmd/bbapprove/main.go" <<'GO'
 package main
 
-import "fmt"
+import (
+	"fmt"
 
-var version = "dev"
+	"bbapprove/internal/version"
+)
 
-func main() { fmt.Println("bbapprove " + version) }
+func main() { fmt.Println("bbapprove " + version.String()) }
 GO
+  mkdir -p "$REPO/internal/version"
+  cp "$PROJECT_ROOT/internal/version/version.go" "$REPO/internal/version/version.go"
 }
 
 # run_build OUT_VAR RC_VAR [ENV=VAL...] -- ARGS...   (stub git first on PATH, real go reachable)
@@ -98,8 +102,10 @@ test_build_keeps_stdout_clean() {
 test_env_override_beats_git() {
   setup_repo
   local out rc
-  run_build out rc STUB_GIT_DESCRIBE=v1.0.0 BBAPPROVE_VERSION=9.9.9-custom -- -o "$TEST_TMP/bb"
-  assert_eq "$("$TEST_TMP/bb" --version)" "bbapprove 9.9.9-custom" "BBAPPROVE_VERSION replaces the git version"
+  run_build out rc STUB_GIT_DESCRIBE=v1.0.0 BUILD_VERSION=9.9.9-custom -- -o "$TEST_TMP/bb"
+  assert_eq "$("$TEST_TMP/bb" --version)" "bbapprove 9.9.9-custom" "BUILD_VERSION replaces the git version"
+  run_build out rc STUB_GIT_DESCRIBE=v1.0.0 BBAPPROVE_VERSION=8.8.8-alias -- -o "$TEST_TMP/bb"
+  assert_eq "$("$TEST_TMP/bb" --version)" "bbapprove 8.8.8-alias" "BBAPPROVE_VERSION still works as an alias"
   cleanup_test_tmp
   TEST_TMP=""
 }

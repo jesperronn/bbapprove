@@ -59,7 +59,7 @@ named `bbapprove-<tag>-<os>-<arch>.tar.gz` (`.zip` on Windows) plus `SHA256SUMS`
 
 ## Versioning
 
-Semver. The version comes from git: `git describe --tags --always --dirty` (for example `v1.0.0-rc.2`, `v1.0.0-rc.2-3-gabc1234`), injected with `-ldflags "-X main.version=..."` by `bin/build`; `bin/build --version` prints it without building. Without git it is `dev`. `BBAPPROVE_VERSION` overrides it (the release workflow sets it to the tag). `bbapprove --version` prints it; it is also on the first line of `--help` and dim in the TUI footer.
+Semver. The version comes from git: `git describe --tags --always --dirty` (for example `v1.0.0-rc.2`, `v1.0.0-rc.2-3-gabc1234`), injected with `-ldflags "-X bbapprove/internal/version.Version=..."` by `bin/build`; `bin/build --version` prints it without building. Without git it is `dev`. `BUILD_VERSION` overrides it (`BBAPPROVE_VERSION` still works as an alias; the release workflow sets it to the tag). `bbapprove --version` and `bbapprove version` print it with the Go version; it is also on the first line of `--help` and dim in the TUI footer.
 
 ## Post-release checklist
 

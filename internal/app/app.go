@@ -103,7 +103,7 @@ eligibility is reported. Nothing changes without {flag:--apply}.
   {flag:-i}                 interactive TUI ({flag:--no-mouse} turns mouse capture off)
   {flag:--outdated}         check whether a newer release exists ({flag:--pre} includes pre-releases)
   {flag:--update}           update after showing a plan ({flag:--yes} skips the question)
-  {flag:-V}, {flag:--version}      print the version
+  {flag:--version}, {cmd:version}  print the version
   {flag:-h}, {flag:--help}         this help
   {cmd:doctor}             diagnose the installation and the configuration
 

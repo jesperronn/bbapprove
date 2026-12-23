@@ -3,6 +3,7 @@ package main
 import (
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -40,6 +41,9 @@ func TestWantsVersion(t *testing.T) {
 // bin/build embeds the version with -ldflags; --version and version work without a config or credentials.
 func TestExecutableReportsTheEmbeddedVersion(t *testing.T) {
 	binary := filepath.Join(t.TempDir(), "bbapprove")
+	if runtime.GOOS == "windows" {
+		binary += ".exe"
+	}
 	flag := "-X bbapprove/internal/version.Version=v7.6.5-test"
 	if output, err := exec.Command("go", "build", "-ldflags", flag, "-o", binary, ".").CombinedOutput(); err != nil {
 		t.Fatalf("build: %v\n%s", err, output)

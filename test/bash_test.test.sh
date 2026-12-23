@@ -17,7 +17,7 @@ test_normalize_time_replaces_a_comma_radix() {
 
 test_time_line_reports_a_dot_under_a_comma_locale() {
   local loc out
-  loc="$(locale -a 2>/dev/null | grep -i -m1 -E '^(da_DK|de_DE|fr_FR)' || true)"
+  loc="$(grep -i -m1 -E '^(da_DK|de_DE|fr_FR)' < <(locale -a 2>/dev/null) || true)"
   if [[ -z "$loc" ]]; then
     test_pass "no comma-decimal locale installed; covered by the normalize tests"
     return

@@ -146,7 +146,7 @@ tmux -L "$SOCK" -f /dev/null set-window-option -t "$SESSION" remain-on-exit on >
 
 # Wait for the TUI's column header: the first build of bbapprove may take a while.
 waited=0
-until capture | grep -q 'STATUS'; do
+until grep -q 'STATUS' < <(capture); do
   if [[ "$waited" -ge "$READY_TIMEOUT" ]]; then
     fail "the demo TUI did not draw within ${READY_TIMEOUT}s"
   fi
